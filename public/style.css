@@ -179,6 +179,9 @@ button { font: inherit; cursor: pointer; }
 .owner { width: min(100%, 980px); margin: 0 auto; font-size: .9rem; font-weight: 650; line-height: 1.4; border: 2.5px dashed var(--ink); border-radius: 18px; padding: .8rem 1rem; }
 .owner button { background: none; border: 0; padding: 0; text-decoration: underline; font-weight: 800; color: inherit; }
 .notes { width: min(100%, 980px); margin: 0 auto; font-size: .8rem; opacity: .8; font-weight: 600; }
+.saver { position: fixed; inset: 0; z-index: 60; background: var(--ink); color: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); }
+.saver img { flex: 0 1 auto; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 14px; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
+.saver p { margin: 0; font-weight: 800; text-align: center; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--cream); border: 2px solid var(--cream); padding: .6em 1.1em; border-radius: 999px; font-weight: 800; z-index: 50; }
 .center { min-height: 100%; display: grid; place-items: center; text-align: center; padding: 2rem; gap: 1rem; align-content: center; }
 .center h1 { font-size: clamp(2.4rem, 8vw, 6rem); letter-spacing: -.04em; margin: 0; line-height: .9; font-weight: 900; }

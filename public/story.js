@@ -487,8 +487,14 @@
       },
       save: () => {
         setPaused(true);
-        const canvas = at === els.length - 1 ? posterImage(w) : slideImage(els[at], w);
-        deliver(canvas, `wrapped-${w.year}-${at + 1}.png`);
+        try {
+          // Settle any number that is still counting up, so the image shows the real figure.
+          els[at].querySelectorAll("[data-count]").forEach((el) => { el.textContent = compact(Number(el.dataset.count)); });
+          const canvas = at === els.length - 1 ? posterImage(w) : slideImage(els[at], w);
+          deliver(canvas, `wrapped-${w.year}-${at + 1}.png`);
+        } catch {
+          toast("Could not make the image.");
+        }
       },
       delete: async () => {
         if (!confirm("Delete this Wrapped for good? The link will stop working.")) return;
@@ -561,19 +567,56 @@
     x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath();
   }
 
-  /** Hand the image to the phone's share sheet when there is one (so it can go to Photos), else download it. */
+  /** The canvas as a PNG, made without waiting, so sharing still counts as part of the tap that asked for it. */
+  function pngBlob(canvas) {
+    const bin = atob(canvas.toDataURL("image/png").split(",")[1]);
+    const buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return new Blob([buf], { type: "image/png" });
+  }
+
+  /**
+   * Gets the image to the visitor the way their device actually saves pictures:
+   * - iPhone and iPad: the share sheet, which has "Save Image" (to Photos).
+   * - Android and desktop browsers: a normal download. Android's share sheet has no save option.
+   * - In-app browsers that ignore downloads, or a share that fails: show the image to press and hold.
+   */
+  let sharing = false;
   function deliver(canvas, filename) {
-    canvas.toBlob(async (blob) => {
-      if (!blob) return toast("Could not make the image.");
+    const blob = pngBlob(canvas);
+    const ua = navigator.userAgent;
+    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios) {
       const file = new File([blob], filename, { type: "image/png" });
-      if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-        try { await navigator.share({ files: [file] }); return; } catch (err) { if (err?.name === "AbortError") return; }
-      }
-      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: filename });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      toast("Image saved");
-    }, "image/png");
+      if (!navigator.canShare?.({ files: [file] })) return preview(blob);
+      if (sharing) return;
+      sharing = true;
+      navigator.share({ files: [file] })
+        .catch((err) => { if (err?.name !== "AbortError") preview(blob); })
+        .finally(() => { sharing = false; });
+      return;
+    }
+    // Android apps that open links in their own embedded browser ("wv") drop downloads without saying so.
+    if (/\bwv\b/.test(ua)) return preview(blob);
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: filename });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast("Image downloaded");
+  }
+
+  /** Shows the image full screen so it can be saved with a press and hold, which works where downloads do not. */
+  function preview(blob) {
+    document.querySelector(".saver")?.remove();
+    const url = URL.createObjectURL(blob);
+    const el = Object.assign(document.createElement("div"), { className: "saver" });
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "Save image");
+    el.innerHTML = `<img alt="Your Wrapped image"><p>Press and hold the image, then choose Save.</p><button class="btn light">Done</button>`;
+    el.querySelector("img").src = url;
+    el.querySelector("button").addEventListener("click", () => { el.remove(); URL.revokeObjectURL(url); });
+    document.body.append(el);
+    el.querySelector("button").focus();
   }
 
   /** Coloured text runs from an element: [{ text, color }], with "\n" for <br>. */
