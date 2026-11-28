@@ -34,9 +34,14 @@ Tunnels, Access apps, Turnstile, AI Gateway, Stream and Images. Slides only appe
   site and Worker names are replaced with "Site 1" / "Worker 1" before anything is saved. Registrar
   domain names are never stored, only counts and dates.
 - The link-preview card is drawn in your own browser from that same summary and stored next to it.
-- No analytics, no tracking cookies, no accounts. (One short-lived cookie carries the login
-  handshake.) Request logging is turned off in [`wrangler.jsonc`](wrangler.jsonc). The visitor IP is
-  used only as a rate-limit key by Cloudflare's rate limiter and is not stored by this app.
+- No tracking cookies and no accounts. (One short-lived cookie carries the login handshake.)
+- Visitor counting is anonymous. The home page uses Cloudflare Web Analytics, which is cookie-free.
+  Story pages block it (see the Content-Security-Policy in [`src/index.ts`](src/index.ts)), so
+  the link to a Wrapped is never reported anywhere. The Worker also keeps plain counters of how
+  many Wrappeds were made, viewed and deleted, labelled only with the tone and login method (see
+  `count` in [`src/index.ts`](src/index.ts)): no ids, names or IP addresses.
+- Request logging is turned off in [`wrangler.jsonc`](wrangler.jsonc). The visitor IP is used only
+  as a rate-limit key by Cloudflare's rate limiter and is not stored by this app.
 - A stored Wrapped can be deleted by its creator at any time (the delete key lives in their
   browser), and expires on its own after 400 days.
 
@@ -53,6 +58,7 @@ npm install
 npm run dev        # local server; /w/demo shows a made-up account
 npm test
 npm run typecheck
+npm run stats      # anonymous counts for the last 30 days (needs the cf CLI, logged in)
 ```
 
 Deployed to Cloudflare Workers (static assets + KV) from this repository.

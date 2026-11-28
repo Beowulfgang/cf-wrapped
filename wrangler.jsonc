@@ -18,6 +18,8 @@
   "kv_namespaces": [
     { "binding": "WRAPS", "id": "080757be89eb4636b91c0866b75aca9f" }
   ],
+  // Anonymous counters only: how many Wrappeds were made and viewed. See `count` in src/index.ts.
+  "analytics_engine_datasets": [{ "binding": "STATS", "dataset": "cf_wrapped_events" }],
   "ratelimits": [
     { "name": "CREATE_LIMITER", "namespace_id": "26112801", "simple": { "limit": 5, "period": 60 } }
   ],

@@ -7,6 +7,7 @@
     "dev": "wrangler dev --port 8931 --local-upstream localhost:8931",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
+    "stats": "cf analytics-engine sql query --body \"SELECT blob1 AS event, blob2 AS detail, blob3 AS tone, SUM(_sample_interval) AS count FROM cf_wrapped_events WHERE timestamp > NOW() - INTERVAL '30' DAY GROUP BY event, detail, tone ORDER BY count DESC\"",
     "test": "node --import tsx --test test/*.test.ts"
   },
   "devDependencies": {

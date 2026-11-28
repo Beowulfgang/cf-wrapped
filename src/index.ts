@@ -6,6 +6,8 @@ interface Env {
   ASSETS: Fetcher;
   WRAPS: KVNamespace;
   CREATE_LIMITER?: RateLimit;
+  /** Anonymous event counts (see `count`). Optional so local dev and forks work without it. */
+  STATS?: AnalyticsEngineDataset;
   /** Public id of the Cloudflare OAuth client (PKCE, no secret). Empty disables "Log in with Cloudflare". */
   OAUTH_CLIENT_ID?: string;
   /** Set to "1" in .dev.vars to print Cloudflare API error messages locally. Never set in production. */
@@ -50,6 +52,16 @@ const SECURITY_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
 };
+
+/**
+ * Adds one to an anonymous counter. Only the event name and a couple of fixed labels are recorded:
+ * never a Wrapped id, an IP address, a name, or anything from someone's Cloudflare account.
+ */
+function count(env: Env, event: string, a = "", b = ""): void {
+  try {
+    env.STATS?.writeDataPoint({ indexes: [event], blobs: [event, a, b], doubles: [1] });
+  } catch {}
+}
 
 /** A failure with a message that is safe and useful to show the visitor. */
 class UserError extends Error {
@@ -130,9 +142,14 @@ async function createFromForm(request: Request, env: Env): Promise<Response> {
     if (!/^[A-Za-z0-9_-]{30,200}$/.test(token)) {
       throw new UserError("That doesn't look like a Cloudflare API token. Paste the token shown right after you create it.", 400, "format");
     }
-    return json(await createWrapped(token, cleanName(body?.name), body?.hideNames !== false, cleanTone(body?.tone), env), 201);
+    const made = await createWrapped(token, cleanName(body?.name), body?.hideNames !== false, cleanTone(body?.tone), env);
+    count(env, "created", "token", cleanTone(body?.tone));
+    return json(made, 201);
   } catch (err) {
-    if (err instanceof UserError) return json({ error: err.message }, err.status);
+    if (err instanceof UserError) {
+      count(env, "create_failed", "token", err.code);
+      return json({ error: err.message }, err.status);
+    }
     throw err;
   }
 }
@@ -141,6 +158,7 @@ async function createFromForm(request: Request, env: Env): Promise<Response> {
 
 async function oauthLogin(url: URL, env: Env): Promise<Response> {
   if (!env.OAUTH_CLIENT_ID) return redirect("/?error=login_off");
+  count(env, "login_started");
   const state = randomId(32);
   const verifier = randomId(64);
   const challenge = base64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
@@ -163,7 +181,10 @@ async function oauthLogin(url: URL, env: Env): Promise<Response> {
 
 async function oauthCallback(request: Request, url: URL, env: Env): Promise<Response> {
   const clear = { "Set-Cookie": `${OAUTH_COOKIE}=; Path=/oauth; Max-Age=0; HttpOnly; Secure; SameSite=Lax` };
-  const fail = (code: string) => redirect(`/?error=${code}`, clear);
+  const fail = (code: string) => {
+    count(env, "create_failed", "login", code);
+    return redirect(`/?error=${code}`, clear);
+  };
   if (!env.OAUTH_CLIENT_ID) return fail("login_off");
   if (url.searchParams.get("error")) return fail(url.searchParams.get("error") === "access_denied" ? "denied" : "login_failed");
 
@@ -196,6 +217,7 @@ async function oauthCallback(request: Request, url: URL, env: Env): Promise<Resp
       return fail("login_failed");
     }
     const { id, deleteKey } = await createWrapped(token, cleanName(pending.name), pending.hideNames !== false, cleanTone(pending.tone), env);
+    count(env, "created", "login", cleanTone(pending.tone));
     // The delete key goes in the URL fragment, which browsers never send to any server.
     return redirect(`/w/${id}#k=${deleteKey}`, clear);
   } catch (err) {
@@ -225,6 +247,7 @@ async function load(id: string, env: Env): Promise<Stored | null> {
 async function read(id: string, env: Env): Promise<Response> {
   const stored = await load(id, env);
   if (!stored) return json({ error: "This Wrapped doesn't exist, or its owner deleted it." }, 404);
+  count(env, "viewed", id.startsWith("demo") ? "demo" : "real", stored.wrapped.tone);
   return json(stored.wrapped, 200, { "Cache-Control": "private, max-age=60" });
 }
 
@@ -234,6 +257,7 @@ async function remove(id: string, request: Request, env: Env): Promise<Response>
   const key = request.headers.get("X-Delete-Key") ?? "";
   if (!key || (await sha256(key)) !== stored.deleteHash) return json({ error: "Only the person who made this can delete it." }, 403);
   await Promise.all([env.WRAPS.delete(`w:${id}`), env.WRAPS.delete(`c:${id}`)]);
+  count(env, "deleted");
   return json({ deleted: true });
 }
 
