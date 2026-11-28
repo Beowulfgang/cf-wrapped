@@ -10,6 +10,8 @@ interface Env {
   STATS?: AnalyticsEngineDataset;
   /** Public id of the Cloudflare OAuth client (PKCE, no secret). Empty disables "Log in with Cloudflare". */
   OAUTH_CLIENT_ID?: string;
+  /** "true" shows the login button to everyone. Keep "false" until the OAuth client is public, or other people get an error from Cloudflare. */
+  LOGIN_ENABLED?: string;
   /** Set to "1" in .dev.vars to print Cloudflare API error messages locally. Never set in production. */
   DEBUG_ERRORS?: string;
 }
@@ -76,7 +78,7 @@ export default {
     const path = url.pathname;
     try {
       if (path === "/api/wrapped" && request.method === "POST") return await createFromForm(request, env);
-      if (path === "/api/config" && request.method === "GET") return json({ login: !!env.OAUTH_CLIENT_ID });
+      if (path === "/api/config" && request.method === "GET") return json({ login: !!env.OAUTH_CLIENT_ID && env.LOGIN_ENABLED === "true" });
       const card = path.match(/^\/api\/wrapped\/([^/]+)\/card$/);
       if (card && request.method === "PUT") return await saveCard(card[1], request, env);
       const cardImage = path.match(/^\/w\/([^/]+)\/card\.png$/);
