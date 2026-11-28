@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cf-wrapped",
+  "main": "./src/index.ts",
+  "compatibility_date": "2026-08-23",
+  "workers_dev": false,
+  // Request logging stays off: requests can carry access tokens, and the site promises not to log.
+  "observability": { "enabled": false },
+  // Public id of the "Log in with Cloudflare" OAuth client (PKCE, so there is no secret). Empty = token paste only.
+  "vars": { "OAUTH_CLIENT_ID": "" },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/w/*", "/oauth/*"],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "kv_namespaces": [
+    { "binding": "WRAPS", "id": "080757be89eb4636b91c0866b75aca9f" }
+  ],
+  "ratelimits": [
+    { "name": "CREATE_LIMITER", "namespace_id": "26112801", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "routes": [{ "pattern": "wrapped.timo.gg", "custom_domain": true }]
+}
