@@ -7,7 +7,7 @@
   // Request logging stays off: requests can carry access tokens, and the site promises not to log.
   "observability": { "enabled": false },
   // Public id of the "Log in with Cloudflare" OAuth client (PKCE, so there is no secret). Empty = token paste only.
-  "vars": { "OAUTH_CLIENT_ID": "79a940c2f06c39f34a903b51acf5b080", "LOGIN_ENABLED": "false" },
+  "vars": { "OAUTH_CLIENT_ID": "79a940c2f06c39f34a903b51acf5b080", "LOGIN_ENABLED": "true" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
