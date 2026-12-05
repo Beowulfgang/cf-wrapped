@@ -6,8 +6,9 @@
   "workers_dev": false,
   // Request logging stays off: requests can carry access tokens, and the site promises not to log.
   "observability": { "enabled": false },
+  // Self-hosted copy for andrewmealy.com: token paste only, behind Cloudflare Access (application "wrapped").
   // Public id of the "Log in with Cloudflare" OAuth client (PKCE, so there is no secret). Empty = token paste only.
-  "vars": { "OAUTH_CLIENT_ID": "79a940c2f06c39f34a903b51acf5b080", "LOGIN_ENABLED": "true" },
+  "vars": { "OAUTH_CLIENT_ID": "", "LOGIN_ENABLED": "false" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -16,12 +17,12 @@
     "not_found_handling": "404-page"
   },
   "kv_namespaces": [
-    { "binding": "WRAPS", "id": "080757be89eb4636b91c0866b75aca9f" }
+    { "binding": "WRAPS", "id": "97e42a0a9b8d42bcaaa2c9c6475dca57" }
   ],
   // Anonymous counters only: how many Wrappeds were made and viewed. See `count` in src/index.ts.
   "analytics_engine_datasets": [{ "binding": "STATS", "dataset": "cf_wrapped_events" }],
   "ratelimits": [
     { "name": "CREATE_LIMITER", "namespace_id": "26112801", "simple": { "limit": 5, "period": 60 } }
   ],
-  "routes": [{ "pattern": "wrapped.timo.gg", "custom_domain": true }]
+  "routes": [{ "pattern": "wrapped.andrewmealy.com", "custom_domain": true }]
 }
