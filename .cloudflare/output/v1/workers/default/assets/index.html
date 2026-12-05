@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wrapped for Cloudflare: your year, roasted</title>
+<meta name="description" content="Your year on Cloudflare as a tap-through story that roasts you: requests, busiest day, top sites, Workers, domains and more. Unofficial fan project.">
+<meta property="og:title" content="Wrapped for Cloudflare: your year, roasted">
+<meta property="og:description" content="Your requests, busiest day, top sites, Workers and domain habit, read back to you without mercy. Unofficial fan project.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://wrapped.timo.gg/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wrapped.timo.gg/og.png">
+<meta name="theme-color" content="#ff5a1f">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="landing">
+  <section class="hero">
+    <div class="tag">Unofficial · made by a fan · not affiliated with Cloudflare</div>
+    <div>
+      <h1>Your year on Cloudflare, <em>Wrapped.</em></h1>
+      <p class="lede">Your requests, your busiest day, your top sites and Workers, and the domains you bought and never touched. Get roasted, get hyped, or just get the numbers.</p>
+      <div class="demos"><span>Watch a demo:</span> <a class="btn" href="/w/demo">Roast</a> <a class="btn" href="/w/demo-vibes">Good vibes</a> <a class="btn" href="/w/demo-plain">Normie</a></div>
+    </div>
+    <div class="unofficial">Cloudflare is a trademark of Cloudflare, Inc. This site only reads numbers you choose to show it.</div>
+  </section>
+
+  <section class="make" id="make">
+    <h2>Make yours in a minute</h2>
+    <div class="error" id="error" role="alert" hidden></div>
+    <div class="field">
+      <label for="name">Name on your Wrapped (optional)</label>
+      <input id="name" name="name" type="text" maxlength="30" autocomplete="nickname" placeholder="e.g. Sam">
+    </div>
+    <label class="check"><input type="checkbox" id="hide" checked> <span>Hide my domain and Worker names. They show up as “Site 1”, “Worker 1”, and the real names are never saved.</span></label>
+
+    <fieldset class="tones">
+      <legend>Pick your tone</legend>
+      <label><input type="radio" name="tone" value="roast" checked><span><b>Roast</b>No mercy. You asked for it.</span></label>
+      <label><input type="radio" name="tone" value="vibes"><span><b>Good vibes</b>Your year, hyped up.</span></label>
+      <label><input type="radio" name="tone" value="plain"><span><b>Normie</b>Just the numbers.</span></label>
+    </fieldset>
+
+    <div id="loginBox" hidden>
+      <a class="btn big" id="login" href="/oauth/login">Log in with Cloudflare</a>
+      <p class="hint">You approve <b>read-only</b> access on Cloudflare's own page. We use it for a few seconds, then hand it straight back. Nothing to clean up afterwards.</p>
+    </div>
+
+    <details class="alt" id="tokenBox">
+      <summary>Use a read-only API token instead</summary>
+      <ol class="steps">
+        <li>
+          <div>
+            <h3>Create the token</h3>
+            <p>This opens your Cloudflare dashboard with a token already filled in. Every permission in it is <b>Read</b>, so it cannot change or delete anything. Press <b>Continue to summary</b>, then <b>Create Token</b>.</p>
+            <a class="btn ghost" id="tokenLink" target="_blank" rel="noopener">Open Cloudflare to create it ↗</a>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Paste it here</h3>
+            <form id="form" novalidate>
+              <div class="field">
+                <label for="token">API token</label>
+                <input id="token" name="token" class="secret" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="Paste the token Cloudflare shows you" required>
+              </div>
+              <button class="btn" id="go" type="submit">Make my Wrapped</button>
+            </form>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Delete the token</h3>
+            <p>It is used once, for a few seconds. When your Wrapped is ready, delete the token in Cloudflare. We link you straight there.</p>
+          </div>
+        </li>
+      </ol>
+    </details>
+
+    <div class="promise">
+      <b>What happens to your data</b>
+      <ul>
+        <li>Access is read-only, used once to read your stats, and never saved or logged.</li>
+        <li>Only the totals shown in your Wrapped are stored, behind a random link that only you have until you share it.</li>
+        <li>You can delete your Wrapped at any time from the last slide. It expires by itself after 400 days.</li>
+        <li>No tracking cookies. Visits and the number of Wrappeds made are counted anonymously.</li>
+      </ul>
+      <p><b>Don't take our word for it.</b> The whole site is open source: <a href="https://github.com/Tim-Ferguson/cf-wrapped" target="_blank" rel="noopener">read the code on GitHub</a>. Your access is handled in <a href="https://github.com/Tim-Ferguson/cf-wrapped/blob/main/src/index.ts" target="_blank" rel="noopener">index.ts</a> and <a href="https://github.com/Tim-Ferguson/cf-wrapped/blob/main/src/collect.ts" target="_blank" rel="noopener">collect.ts</a>, and <a href="https://github.com/Tim-Ferguson/cf-wrapped/blob/main/src/build.ts" target="_blank" rel="noopener">build.ts</a> defines everything that gets saved.</p>
+    </div>
+  </section>
+</main>
+<script src="/home.js"></script>
+</body>
+</html>
